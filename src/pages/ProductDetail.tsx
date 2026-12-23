@@ -123,8 +123,12 @@ export const ProductDetail: React.FC = () => {
           <Link to="/" className="hover:text-charcoal-700 transition-colors">
             Catalog
           </Link>
-          <ChevronRight className="w-3 h-3" />
-          <span className="text-charcoal-500">{product.occasion}</span>
+          {product.show_occasion !== false && product.occasion && (
+            <>
+              <ChevronRight className="w-3 h-3" />
+              <span className="text-charcoal-500">{product.occasion}</span>
+            </>
+          )}
           <ChevronRight className="w-3 h-3" />
           <span className="font-medium text-charcoal-800 truncate max-w-[220px]">
             {product.title}
@@ -183,8 +187,10 @@ export const ProductDetail: React.FC = () => {
           {/* 1. Title & Dynamic Price Header */}
           <div className="space-y-2 border-b border-cream-200 pb-5">
             <p className="text-[11px] font-bold uppercase tracking-widest text-primary-700">
-              {product.product_type === 'wedding_gown' ? 'Bridal Couture' : 'Evening Couture'} •{' '}
-              {product.silhouette}
+              {product.product_type === 'wedding_gown' ? 'Bridal Couture' : 'Evening Couture'}
+              {product.show_silhouette !== false &&
+                product.silhouette &&
+                ` • ${product.silhouette}`}
             </p>
 
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-charcoal-900 leading-snug">
@@ -352,14 +358,22 @@ export const ProductDetail: React.FC = () => {
                 <div className="mt-3 space-y-3 text-xs text-charcoal-600 leading-relaxed">
                   <p>{product.description}</p>
                   <ul className="space-y-1.5 pt-1 text-charcoal-700">
-                    <li>
-                      <span className="text-charcoal-400 inline-block w-24">Silhouette:</span>{' '}
-                      <strong className="font-semibold text-charcoal-900">{product.silhouette}</strong>
-                    </li>
-                    <li>
-                      <span className="text-charcoal-400 inline-block w-24">Occasion:</span>{' '}
-                      <strong className="font-semibold text-charcoal-900">{product.occasion}</strong>
-                    </li>
+                    {product.show_silhouette !== false && product.silhouette && (
+                      <li>
+                        <span className="text-charcoal-400 inline-block w-24">Silhouette:</span>{' '}
+                        <strong className="font-semibold text-charcoal-900">
+                          {product.silhouette}
+                        </strong>
+                      </li>
+                    )}
+                    {product.show_occasion !== false && product.occasion && (
+                      <li>
+                        <span className="text-charcoal-400 inline-block w-24">Occasion:</span>{' '}
+                        <strong className="font-semibold text-charcoal-900">
+                          {product.occasion}
+                        </strong>
+                      </li>
+                    )}
                     <li>
                       <span className="text-charcoal-400 inline-block w-24">Fabric:</span>{' '}
                       <strong className="font-semibold text-charcoal-900">{product.fabric}</strong>

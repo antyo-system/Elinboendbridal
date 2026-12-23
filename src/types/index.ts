@@ -1,18 +1,7 @@
 export type ProductType = 'wedding_gown' | 'party_dress'
 
-export type SilhouetteType =
-  | 'Ballgown'
-  | 'A-Line'
-  | 'Mermaid'
-  | 'Sheath / Column'
-  | 'Modern Kebaya'
-
-export type OccasionType =
-  | 'Holy Matrimony'
-  | 'Wedding Reception'
-  | 'Evening Gala'
-  | 'Bridesmaid'
-  | 'Engagement / Sangjit'
+export type SilhouetteType = string
+export type OccasionType = string
 
 export interface Product {
   id: string
@@ -21,6 +10,8 @@ export interface Product {
   product_type: ProductType
   silhouette: SilhouetteType
   occasion: OccasionType
+  show_silhouette?: boolean
+  show_occasion?: boolean
   color_name: string
   color_hex: string
   fabric: string

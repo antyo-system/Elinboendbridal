@@ -43,13 +43,31 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
   // Accordion collapse toggle
   const [isOccasionOpen, setIsOccasionOpen] = useState(true)
 
-  const occasions: { label: string; value: OccasionType }[] = [
-    { label: 'Holy Matrimony / Akad', value: 'Holy Matrimony' },
-    { label: 'Wedding Reception', value: 'Wedding Reception' },
-    { label: 'Evening Gala & Party', value: 'Evening Gala' },
-    { label: 'Bridesmaid & Family', value: 'Bridesmaid' },
-    { label: 'Engagement / Sangjit', value: 'Engagement / Sangjit' },
-  ]
+  const occasions = useMemo(() => {
+    const presets: { label: string; value: OccasionType }[] = [
+      { label: 'Holy Matrimony / Akad', value: 'Holy Matrimony' },
+      { label: 'Wedding Reception', value: 'Wedding Reception' },
+      { label: 'Evening Gala & Party', value: 'Evening Gala' },
+      { label: 'Bridesmaid & Family', value: 'Bridesmaid' },
+      { label: 'Engagement / Sangjit', value: 'Engagement / Sangjit' },
+    ]
+    const presetValues = new Set(presets.map((occasion) => occasion.value))
+    const customOccasions = Array.from(
+      new Set(
+        products
+          .filter((product) => product.show_occasion !== false)
+          .map((product) => product.occasion.trim())
+          .filter(Boolean)
+      )
+    )
+
+    return [
+      ...presets,
+      ...customOccasions
+        .filter((occasion) => !presetValues.has(occasion))
+        .map((occasion) => ({ label: occasion, value: occasion })),
+    ]
+  }, [products])
 
   const sizes = ['XS', 'S', 'M', 'L', 'XL', 'Custom']
 
@@ -79,15 +97,21 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
       // 1. Search Query
       if (searchQuery.trim() !== '') {
         const query = searchQuery.toLowerCase().trim()
-        const searchable = `${product.title} ${product.silhouette} ${product.occasion} ${product.fabric} ${product.color_name} ${product.description}`.toLowerCase()
+        const visibleSilhouette =
+          product.show_silhouette !== false ? product.silhouette : ''
+        const visibleOccasion = product.show_occasion !== false ? product.occasion : ''
+        const searchable = `${product.title} ${visibleSilhouette} ${visibleOccasion} ${product.fabric} ${product.color_name} ${product.description}`.toLowerCase()
         if (!searchable.includes(query)) return false
       }
 
       // 2. Category Filter from top cards
       if (selectedCategory !== 'all') {
         const cat = selectedCategory.toLowerCase()
-        const matchesSilhouette = product.silhouette.toLowerCase().includes(cat)
-        const matchesOccasion = product.occasion.toLowerCase().replace(/\s+/g, '-').includes(cat)
+        const visibleSilhouette =
+          product.show_silhouette !== false ? product.silhouette : ''
+        const visibleOccasion = product.show_occasion !== false ? product.occasion : ''
+        const matchesSilhouette = visibleSilhouette.toLowerCase().includes(cat)
+        const matchesOccasion = visibleOccasion.toLowerCase().replace(/\s+/g, '-').includes(cat)
         if (!matchesSilhouette && !matchesOccasion) return false
       }
 
@@ -95,7 +119,12 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
       if (product.rental_price > maxPrice) return false
 
       // 4. Occasion Filter
-      if (selectedOccasion !== 'all' && product.occasion !== selectedOccasion) return false
+      if (
+        selectedOccasion !== 'all' &&
+        (product.show_occasion === false || product.occasion !== selectedOccasion)
+      ) {
+        return false
+      }
 
       // 5. Acquisition Filter
       if (acquisitionType === 'rental' && !product.is_rental_available) return false

@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase, isSupabaseConfigured } from '../lib/supabase'
 import { PRODUCTS_DATA } from '../data/mockData'
-import type { Product, ProductType, SilhouetteType, OccasionType } from '../types'
+import type { Product, ProductType } from '../types'
 
 const STOREFRONT_PRODUCTS_KEY = ['storefront-products']
 
@@ -12,8 +12,10 @@ function mapRowToProduct(row: any): Product {
     title: row.title || 'Untitled Gown',
     slug: row.slug || String(row.id),
     product_type: (row.product_type || 'wedding_gown') as ProductType,
-    silhouette: (row.silhouette || 'Ballgown') as SilhouetteType,
-    occasion: (row.occasion || 'Holy Matrimony') as OccasionType,
+    silhouette: row.silhouette ?? '',
+    occasion: row.occasion ?? '',
+    show_silhouette: row.show_silhouette !== false,
+    show_occasion: row.show_occasion !== false,
     color_name: row.color_name || 'Ivory',
     color_hex: row.color_hex || '#F5EDE6',
     fabric: row.fabric || '',

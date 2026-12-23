@@ -3,6 +3,7 @@ import { useParams, Link, Navigate } from 'react-router-dom'
 import { ArrowLeft, Clock, Calendar, User, Share2, Sparkles } from 'lucide-react'
 import { useArticle } from '../hooks/useArticles'
 import { updatePageSeo } from '../utils/seo'
+import { ArticleMarkdown } from '../components/ArticleMarkdown'
 
 export const ArticleDetail: React.FC = () => {
   const { slug } = useParams<{ slug: string }>()
@@ -79,35 +80,7 @@ export const ArticleDetail: React.FC = () => {
       </div>
 
       {/* Body Content */}
-      <div className="prose prose-neutral max-w-none text-charcoal-800 text-sm sm:text-base leading-relaxed space-y-4">
-        {article.content.split('\n\n').map((paragraph, idx) => {
-          if (paragraph.startsWith('### ')) {
-            return (
-              <h2
-                key={idx}
-                className="font-display text-2xl font-bold text-charcoal-900 mt-6 mb-2"
-              >
-                {paragraph.replace('### ', '')}
-              </h2>
-            )
-          }
-          if (paragraph.startsWith('#### ')) {
-            return (
-              <h3
-                key={idx}
-                className="font-display text-xl font-bold text-charcoal-800 mt-4 mb-2 text-primary-800"
-              >
-                {paragraph.replace('#### ', '')}
-              </h3>
-            )
-          }
-          return (
-            <p key={idx} className="leading-relaxed text-charcoal-700">
-              {paragraph}
-            </p>
-          )
-        })}
-      </div>
+      <ArticleMarkdown content={article.content} />
 
       {/* Atelier Consultation Callout */}
       <div className="bg-cream-50 border border-cream-300 p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 my-10">
